@@ -15,12 +15,22 @@ function Register() {
     }
     setLoading(true)
     try {
-      await API.post('/api/auth/register', form)
+      await API.post('/api/auth/register', {
+        ...form,
+        name: form.name.trim(),
+        email: form.email.trim().toLowerCase()
+      })
       navigate('/login')
     } catch (err) {
-      setMessage('Email already exists')
+      setMessage(
+        err.response?.data?.error ||
+        (err.request
+          ? 'Unable to reach the server. Check that the backend is running and try again.'
+          : 'Unable to create your account. Please try again.')
+      )
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   return (
@@ -48,6 +58,8 @@ function Register() {
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">Email</label>
             <input
+              type="email"
+              autoComplete="email"
               className="border border-gray-300 rounded-xl px-4 py-3 w-full focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
               placeholder="you@example.com"
               onChange={e => setForm({...form, email: e.target.value})}
